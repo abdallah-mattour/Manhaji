@@ -40,7 +40,7 @@ public class TeacherController {
     @GetMapping("/students/{studentId}")
     public ResponseEntity<ApiResponse<StudentDetailResponse>> getStudent(
             Authentication authentication,
-            @PathVariable Long studentId) {
+            @PathVariable("studentId") Long studentId) {
         Long teacherId = (Long) authentication.getPrincipal();
         return ResponseEntity.ok(ApiResponse.success(teacherService.getStudentDetail(teacherId, studentId)));
     }
@@ -57,9 +57,9 @@ public class TeacherController {
     @GetMapping("/subjects/{subjectId}/questions")
     public ResponseEntity<ApiResponse<QuestionBankResponse>> getQuestionsForSubject(
             Authentication authentication,
-            @PathVariable Long subjectId,
-            @RequestParam(required = false) Integer difficulty,
-            @RequestParam(required = false) Long lessonId) {
+            @PathVariable("subjectId") Long subjectId,
+            @RequestParam(name = "difficulty", required = false) Integer difficulty,
+            @RequestParam(name = "lessonId", required = false) Long lessonId) {
         Long teacherId = (Long) authentication.getPrincipal();
         return ResponseEntity.ok(ApiResponse.success(
                 teacherService.getQuestionsForSubject(teacherId, subjectId, difficulty, lessonId)));

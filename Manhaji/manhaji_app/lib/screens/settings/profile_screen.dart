@@ -6,6 +6,7 @@ import '../../widgets/duolingo_card.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/loading_state.dart';
 import '../../widgets/vibrant_background.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -18,8 +19,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (mounted) context.read<AuthProvider>().fetchProfile();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AuthProvider>().fetchProfile();
     });
   }
 
@@ -55,10 +57,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: const Text('الملف الشخصي'),
           backgroundColor: AppTheme.backgroundLight,
           elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'تعديل الملف الشخصي',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+              ),
+            ),
+          ],
         ),
         body: VibrantBackground(
           backgroundColor: AppTheme.backgroundLight,
-          pattern: BackgroundPattern.shapes,
+          pattern: BackgroundPattern.none,
           child: loading
               ? const LoadingState()
               : hasError
@@ -144,40 +156,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.badge_outlined,
                 label: 'نوع الحساب',
                 value: _roleLabel(auth.userRole),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-
-        // Read-only note
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppTheme.infoContainer,
-            borderRadius: BorderRadius.circular(AppTheme.radiusM),
-            border: Border.all(
-              color: AppTheme.primaryBlue.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline_rounded,
-                  color: AppTheme.primaryBlue, size: 20),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'لتعديل معلوماتك، تواصل مع المسؤول.',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryBlue,
-                    height: 1.5,
-                  ),
-                ),
               ),
             ],
           ),

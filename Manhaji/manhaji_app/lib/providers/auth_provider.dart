@@ -124,6 +124,8 @@ class AuthProvider extends ChangeNotifier {
     _userName = null;
     _userRole = null;
     _userId = null;
+    _userEmail = null;
+    _userPhone = null;
     notifyListeners();
   }
 
@@ -139,6 +141,66 @@ class AuthProvider extends ChangeNotifier {
     _userName = response.fullName;
     _userRole = response.role;
     _userId = response.userId;
+    _userEmail = response.email;
+    _userPhone = response.phone;
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return true;
+    } catch (e) {
+      _errorMessage = extractError(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> updateProfile({
+    required String fullName,
+    String? email,
+    String? phone,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _authService.updateProfile(
+        fullName: fullName,
+        email: email,
+        phone: phone,
+      );
+      _applyProfile(response);
+      _userName ??= fullName;
+      if (_userId != null && _userRole != null) {
+        await _storage.saveUserInfo(
+          userId: _userId!,
+          role: _userRole!,
+          name: _userName ?? fullName,
+          gradeLevel: _storage.getGradeLevel(),
+        );
+      }
+      return true;
+    } catch (e) {
+      _errorMessage = extractError(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   /// Fetches supplemental profile fields (email, phone) from GET /auth/me.
@@ -150,9 +212,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final data = await _authService.getCurrentUser();
-      _userEmail = data['email'] as String?;
-      _userPhone = data['phone'] as String?;
+      final response = await _authService.getCurrentUser();
+      _applyProfile(response);
       _profileError = null;
     } catch (e) {
       _profileError = extractError(e);
@@ -162,4 +223,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  void _applyProfile(AuthResponse response) {
+    _userId = response.userId == 0 ? _userId : response.userId;
+    _userName = response.fullName.isEmpty ? _userName : response.fullName;
+    _userRole = response.role.isEmpty ? _userRole : response.role;
+    _userEmail = response.email;
+    _userPhone = response.phone;
+  }
 }

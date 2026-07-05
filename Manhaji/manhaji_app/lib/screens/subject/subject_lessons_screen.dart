@@ -124,12 +124,15 @@ class _SubjectLessonsScreenState extends State<SubjectLessonsScreen>
               final semester2Lessons = provider.currentLessons
                   .where((l) => l.semesterNumber == 2)
                   .toList();
+              // Combined ordered list: S1 lessons then S2 lessons.
+              // Used to compute global position for the cross-semester lock check.
+              final allLessons = [...semester1Lessons, ...semester2Lessons];
 
               return TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildLessonList(semester1Lessons, 1),
-                  _buildLessonList(semester2Lessons, 2),
+                  _buildLessonList(semester1Lessons, 1, allLessons, 0),
+                  _buildLessonList(semester2Lessons, 2, allLessons, semester1Lessons.length),
                 ],
               );
             },
@@ -139,7 +142,7 @@ class _SubjectLessonsScreenState extends State<SubjectLessonsScreen>
     );
   }
 
-  Widget _buildLessonList(List<LessonSummary> lessons, int semester) {
+  Widget _buildLessonList(List<LessonSummary> lessons, int semester, List<LessonSummary> allLessons, int globalOffset) {
     if (lessons.isEmpty) {
       return Center(
         child: Padding(
@@ -187,7 +190,8 @@ class _SubjectLessonsScreenState extends State<SubjectLessonsScreen>
           itemCount: lessons.length,
           itemBuilder: (context, index) {
             final lesson = lessons[index];
-            final isLocked = index > 0 && !lessons[index - 1].isCompleted;
+            final globalIndex = globalOffset + index;
+            final isLocked = globalIndex > 0 && !allLessons[globalIndex - 1].isCompleted;
 
             final double rawOffset = (index % 4 == 0 || index % 4 == 3)
                 ? 0

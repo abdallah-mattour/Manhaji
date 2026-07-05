@@ -37,6 +37,7 @@ import static org.mockito.Mockito.*;
 class TeacherServiceTest {
 
     @Mock private TeacherRepository teacherRepository;
+    @Mock private TeacherAssignmentRepository teacherAssignmentRepository;
     @Mock private StudentRepository studentRepository;
     @Mock private ProgressRepository progressRepository;
     @Mock private AttemptRepository attemptRepository;
@@ -47,6 +48,7 @@ class TeacherServiceTest {
     private TeacherService teacherService;
 
     private Teacher teacher;
+    private School school;
     private Student student1;
     private Student student2;
 
@@ -55,15 +57,21 @@ class TeacherServiceTest {
         ProgressMetrics metrics = new ProgressMetrics(subjectRepository, lessonRepository);
         QuestionBankMapper questionBankMapper = new QuestionBankMapper();
         teacherService = new TeacherService(
-                teacherRepository, studentRepository, progressRepository, attemptRepository,
+                teacherRepository, teacherAssignmentRepository,
+                studentRepository, progressRepository, attemptRepository,
                 subjectRepository, questionRepository, questionBankMapper,
                 metrics, TestMessages.create());
+
+        school = new School();
+        school.setId(7L);
+        school.setName("مدرسة منهاجي");
 
         teacher = new Teacher();
         teacher.setId(10L);
         teacher.setFullName("أستاذ أحمد");
         teacher.setDepartment("اللغة العربية");
         teacher.setAssignedGrade(1);
+        teacher.setSchool(school);
         teacher.setRole(Role.TEACHER);
 
         student1 = new Student();
@@ -71,6 +79,7 @@ class TeacherServiceTest {
         student1.setFullName("طالب واحد");
         student1.setEmail("s1@test.com");
         student1.setGradeLevel(1);
+        student1.setSchool(school);
         student1.setTotalPoints(100);
         student1.setCurrentStreak(3);
         student1.setLastLoginAt(LocalDateTime.now().minusDays(1));
@@ -80,6 +89,7 @@ class TeacherServiceTest {
         student2.setFullName("طالب اثنان");
         student2.setEmail("s2@test.com");
         student2.setGradeLevel(1);
+        student2.setSchool(school);
         student2.setTotalPoints(50);
         student2.setCurrentStreak(1);
         student2.setLastLoginAt(LocalDateTime.now().minusDays(10));
@@ -92,17 +102,19 @@ class TeacherServiceTest {
     class GetDashboardTests {
 
         @Test
-        @DisplayName("should return dashboard with student stats")
-        void getDashboardSuccess() {
+        @DisplayName("Arabic teacher dashboard uses Arabic progress only")
+        void arabicTeacherDashboardUsesArabicProgressOnly() {
+            Subject arabic = createSubject(100L, "Arabic", 1);
+            Lesson arabicLesson = createLesson(200L, arabic, "Arabic Lesson", 1);
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
-            when(studentRepository.findByGradeLevel(1)).thenReturn(List.of(student1, student2));
-            // Post-review fix (2026-05-24): TeacherService now bulk-loads
-            // progress via findByStudentIdIn and groups by student.id in
-            // memory — the test mirrors that single-query path.
-            when(progressRepository.findByStudentIdIn(List.of(1L, 2L))).thenReturn(List.of(
-                    createProgressFor(student1, CompletionStatus.COMPLETED, 85.0),
-                    createProgressFor(student1, CompletionStatus.IN_PROGRESS, 40.0),
-                    createProgressFor(student2, CompletionStatus.COMPLETED, 70.0)
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
+            when(studentRepository.findBySchoolIdInAndGradeLevelIn(List.of(7L), List.of(1)))
+                    .thenReturn(List.of(student1, student2));
+            when(progressRepository.findByStudentIdsAndSubjectIds(
+                    List.of(1L, 2L), List.of(100L))).thenReturn(List.of(
+                    createProgressFor(student1, arabicLesson, CompletionStatus.COMPLETED, 85.0),
+                    createProgressFor(student2, arabicLesson, CompletionStatus.IN_PROGRESS, 55.0)
             ));
 
             TeacherDashboardResponse response = teacherService.getDashboard(10L);
@@ -111,8 +123,33 @@ class TeacherServiceTest {
             assertThat(response.getFullName()).isEqualTo("أستاذ أحمد");
             assertThat(response.getTotalStudents()).isEqualTo(2);
             assertThat(response.getActiveThisWeek()).isEqualTo(1); // Only student1 logged in within 7 days
-            assertThat(response.getLessonsCompletedTotal()).isEqualTo(2); // 1 completed per student
+            assertThat(response.getLessonsCompletedTotal()).isEqualTo(1);
+            assertThat(response.getAverageMasteryAcrossClass()).isEqualTo(70.0);
             assertThat(response.getTopStudents()).hasSizeLessThanOrEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("Islamic teacher dashboard uses Islamic progress only")
+        void islamicTeacherDashboardUsesIslamicProgressOnly() {
+            Subject islamic = createSubject(101L, "Islamic", 1);
+            Lesson islamicLesson = createLesson(201L, islamic, "Islamic Lesson", 1);
+            when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(2L, islamic)));
+            when(studentRepository.findBySchoolIdInAndGradeLevelIn(List.of(7L), List.of(1)))
+                    .thenReturn(List.of(student1, student2));
+            when(progressRepository.findByStudentIdsAndSubjectIds(
+                    List.of(1L, 2L), List.of(101L))).thenReturn(List.of(
+                    createProgressFor(student1, islamicLesson, CompletionStatus.COMPLETED, 92.0)
+            ));
+
+            TeacherDashboardResponse response = teacherService.getDashboard(10L);
+
+            assertThat(response.getTotalStudents()).isEqualTo(2);
+            assertThat(response.getLessonsCompletedTotal()).isEqualTo(1);
+            assertThat(response.getAverageMasteryAcrossClass()).isEqualTo(46.0);
+            verify(progressRepository).findByStudentIdsAndSubjectIds(
+                    List.of(1L, 2L), List.of(101L));
         }
 
         @Test
@@ -125,21 +162,25 @@ class TeacherServiceTest {
         }
 
         @Test
-        @DisplayName("should fallback to all students when no grade/school")
-        void fallbackToAllStudents() {
+        @DisplayName("should return no students when no grade/school")
+        void noFallbackWhenNoGradeOrSchool() {
             Teacher unassigned = new Teacher();
             unassigned.setId(20L);
             unassigned.setFullName("أستاذ بدون تعيين");
             // No school, no grade
 
             when(teacherRepository.findById(20L)).thenReturn(Optional.of(unassigned));
-            when(studentRepository.findAll()).thenReturn(List.of(student1, student2));
-            when(progressRepository.findByStudentIdIn(anyList())).thenReturn(List.of());
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(20L))
+                    .thenReturn(List.of());
 
             TeacherDashboardResponse response = teacherService.getDashboard(20L);
 
-            assertThat(response.getTotalStudents()).isEqualTo(2);
-            verify(studentRepository).findAll(); // fallback path
+            assertThat(response.getTotalStudents()).isZero();
+            assertThat(response.getActiveThisWeek()).isZero();
+            assertThat(response.getLessonsCompletedTotal()).isZero();
+            assertThat(response.getAverageMasteryAcrossClass()).isZero();
+            assertThat(response.getTopStudents()).isEmpty();
+            verifyNoInteractions(studentRepository);
         }
     }
 
@@ -150,18 +191,54 @@ class TeacherServiceTest {
     class GetStudentsTests {
 
         @Test
-        @DisplayName("should return sorted student list")
-        void getStudentsSorted() {
+        @DisplayName("students list excludes students outside assignment grade/school scope")
+        void studentsListExcludesStudentsOutsideAssignmentScope() {
+            Subject arabic = createSubject(100L, "Arabic", 1);
+            Lesson arabicLesson = createLesson(200L, arabic, "Arabic Lesson", 1);
+            School otherSchool = new School();
+            otherSchool.setId(8L);
+            Student outsideScope = new Student();
+            outsideScope.setId(3L);
+            outsideScope.setFullName("طالب خارج النطاق");
+            outsideScope.setEmail("s3@test.com");
+            outsideScope.setGradeLevel(1);
+            outsideScope.setSchool(otherSchool);
+            outsideScope.setTotalPoints(500);
+            outsideScope.setCurrentStreak(8);
+
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
-            when(studentRepository.findByGradeLevel(1)).thenReturn(List.of(student1, student2));
-            when(progressRepository.findByStudentIdIn(anyList())).thenReturn(List.of());
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
+            when(studentRepository.findBySchoolIdInAndGradeLevelIn(List.of(7L), List.of(1)))
+                    .thenReturn(List.of(student1, student2, outsideScope));
+            when(progressRepository.findByStudentIdsAndSubjectIds(
+                    List.of(1L, 2L), List.of(100L))).thenReturn(List.of(
+                    createProgressFor(student1, arabicLesson, CompletionStatus.COMPLETED, 80.0)
+            ));
 
             List<ClassStudentSummary> students = teacherService.getStudents(10L);
 
             assertThat(students).hasSize(2);
+            assertThat(students).extracting(ClassStudentSummary::getStudentId)
+                    .containsExactly(2L, 1L);
+            assertThat(students).extracting(ClassStudentSummary::getStudentId)
+                    .doesNotContain(3L);
             // Sorted by name alphabetically
             assertThat(students.get(0).getFullName()).isEqualTo("طالب اثنان");
             assertThat(students.get(1).getFullName()).isEqualTo("طالب واحد");
+        }
+
+        @Test
+        @DisplayName("teacher with no assignments gets empty student list")
+        void teacherWithNoAssignmentsGetsEmptyStudentList() {
+            when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of());
+
+            List<ClassStudentSummary> students = teacherService.getStudents(10L);
+
+            assertThat(students).isEmpty();
+            verifyNoInteractions(studentRepository);
         }
     }
 
@@ -172,17 +249,24 @@ class TeacherServiceTest {
     class GetStudentDetailTests {
 
         @Test
-        @DisplayName("should return detailed student info")
-        void getStudentDetailSuccess() {
+        @DisplayName("student detail returns only assigned subject breakdown")
+        void studentDetailReturnsOnlyAssignedSubjectBreakdown() {
+            Subject arabic = createSubject(100L, "Arabic", 1);
+            Subject islamic = createSubject(101L, "Islamic", 1);
+            Lesson arabicLesson = createLesson(200L, arabic, "Arabic Lesson", 1);
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
             when(studentRepository.findById(1L)).thenReturn(Optional.of(student1));
-            when(progressRepository.findByStudentId(1L)).thenReturn(List.of(
-                    createProgress(CompletionStatus.COMPLETED, 90.0)
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
+            when(progressRepository.findByStudentIdAndSubjectIds(1L, List.of(100L))).thenReturn(List.of(
+                    createProgressFor(student1, arabicLesson, CompletionStatus.COMPLETED, 90.0)
             ));
-            when(attemptRepository.findByStudentIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(
+            when(attemptRepository.findByStudentIdAndSubjectIdsOrderByCreatedAtDesc(1L, List.of(100L)))
+                    .thenReturn(List.of(
                     createAttempt(AttemptStatus.GRADED, 85.0)
             ));
-            when(subjectRepository.findByGradeLevel(1)).thenReturn(List.of());
+            when(lessonRepository.findBySubjectIdsAndGradeLevel(List.of(100L), 1))
+                    .thenReturn(List.of(arabicLesson));
 
             StudentDetailResponse detail = teacherService.getStudentDetail(10L, 1L);
 
@@ -191,20 +275,32 @@ class TeacherServiceTest {
             assertThat(detail.getLessonsCompleted()).isEqualTo(1);
             assertThat(detail.getTotalAttempts()).isEqualTo(1);
             assertThat(detail.getAverageScore()).isEqualTo(85.0);
+            assertThat(detail.getSubjectBreakdown()).hasSize(1);
+            assertThat(detail.getSubjectBreakdown().get(0).getSubjectName()).isEqualTo("Arabic");
+            assertThat(detail.getSubjectBreakdown())
+                    .extracting("subjectName")
+                    .doesNotContain(islamic.getName());
+            verify(progressRepository).findByStudentIdAndSubjectIds(1L, List.of(100L));
+            verify(attemptRepository).findByStudentIdAndSubjectIdsOrderByCreatedAtDesc(1L, List.of(100L));
         }
 
         @Test
         @DisplayName("should deny access when student grade doesn't match teacher")
         void denyAccessWrongGrade() {
+            Subject arabic = createSubject(100L, "Arabic", 1);
             Student grade2Student = new Student();
             grade2Student.setId(3L);
             grade2Student.setGradeLevel(2); // Teacher is assigned grade 1
+            grade2Student.setSchool(school);
 
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
             when(studentRepository.findById(3L)).thenReturn(Optional.of(grade2Student));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
 
             assertThatThrownBy(() -> teacherService.getStudentDetail(10L, 3L))
                     .isInstanceOf(UnauthorizedException.class);
+            verifyNoInteractions(progressRepository);
         }
     }
 
@@ -215,34 +311,48 @@ class TeacherServiceTest {
     class GetAssignedSubjectsTests {
 
         @Test
-        @DisplayName("should return subjects at teacher's assigned grade")
-        void returnsSubjectsAtAssignedGrade() {
+        @DisplayName("teacher assigned to Arabic sees only Arabic")
+        void teacherAssignedToArabicSeesOnlyArabic() {
             Subject arabic = createSubject(100L, "Arabic", 1);
-            Subject math = createSubject(101L, "Math", 1);
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
-            when(subjectRepository.findByGradeLevel(1)).thenReturn(List.of(arabic, math));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
 
             List<SubjectSummary> subjects = teacherService.getAssignedSubjects(10L);
 
-            assertThat(subjects).hasSize(2);
             assertThat(subjects).extracting(SubjectSummary::getName)
-                    .containsExactly("Arabic", "Math");
+                    .containsExactly("Arabic");
             assertThat(subjects).allMatch(s -> s.getGradeLevel() == 1);
+            verifyNoInteractions(subjectRepository);
         }
 
         @Test
-        @DisplayName("should fall back to all subjects when teacher has no grade")
-        void fallbackAllSubjectsWhenNoGrade() {
-            Teacher unassigned = new Teacher();
-            unassigned.setId(20L);
-            when(teacherRepository.findById(20L)).thenReturn(Optional.of(unassigned));
-            when(subjectRepository.findAll()).thenReturn(
-                    List.of(createSubject(1L, "Any", 1)));
+        @DisplayName("teacher assigned to Islamic sees only Islamic")
+        void teacherAssignedToIslamicSeesOnlyIslamic() {
+            Subject islamic = createSubject(101L, "Islamic", 1);
+            when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(2L, islamic)));
 
-            List<SubjectSummary> subjects = teacherService.getAssignedSubjects(20L);
+            List<SubjectSummary> subjects = teacherService.getAssignedSubjects(10L);
 
-            assertThat(subjects).hasSize(1);
-            verify(subjectRepository).findAll();
+            assertThat(subjects).extracting(SubjectSummary::getName)
+                    .containsExactly("Islamic");
+            assertThat(subjects).allMatch(s -> s.getGradeLevel() == 1);
+            verifyNoInteractions(subjectRepository);
+        }
+
+        @Test
+        @DisplayName("teacher with no assignments gets empty subject list")
+        void teacherWithNoAssignmentsGetsEmptySubjectList() {
+            when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of());
+
+            List<SubjectSummary> subjects = teacherService.getAssignedSubjects(10L);
+
+            assertThat(subjects).isEmpty();
+            verifyNoInteractions(subjectRepository);
         }
     }
 
@@ -263,6 +373,8 @@ class TeacherServiceTest {
 
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
             when(subjectRepository.findById(100L)).thenReturn(Optional.of(arabic));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
             when(questionRepository.findAllBySubjectIdWithLesson(100L)).thenReturn(questions);
 
             QuestionBankResponse response = teacherService.getQuestionsForSubject(
@@ -285,6 +397,8 @@ class TeacherServiceTest {
 
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
             when(subjectRepository.findById(100L)).thenReturn(Optional.of(arabic));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
             when(questionRepository.findAllBySubjectIdWithLesson(100L)).thenReturn(questions);
 
             QuestionBankResponse response = teacherService.getQuestionsForSubject(
@@ -309,6 +423,8 @@ class TeacherServiceTest {
 
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
             when(subjectRepository.findById(100L)).thenReturn(Optional.of(arabic));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
             when(questionRepository.findAllBySubjectIdWithLesson(100L)).thenReturn(questions);
 
             QuestionBankResponse response = teacherService.getQuestionsForSubject(
@@ -320,33 +436,40 @@ class TeacherServiceTest {
         }
 
         @Test
-        @DisplayName("should deny access when subject is at a different grade")
-        void deniesWhenSubjectWrongGrade() {
-            Subject grade2Subject = createSubject(300L, "Grade2Arabic", 2);
+        @DisplayName("teacher cannot access questions for unassigned subject")
+        void deniesWhenSubjectUnassigned() {
+            Subject math = createSubject(300L, "Math", 1);
+            Subject arabic = createSubject(100L, "Arabic", 1);
             when(teacherRepository.findById(10L)).thenReturn(Optional.of(teacher));
-            when(subjectRepository.findById(300L)).thenReturn(Optional.of(grade2Subject));
+            when(subjectRepository.findById(300L)).thenReturn(Optional.of(math));
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(10L))
+                    .thenReturn(List.of(createAssignment(1L, arabic)));
 
             assertThatThrownBy(() -> teacherService.getQuestionsForSubject(
                     10L, 300L, null, null))
                     .isInstanceOf(UnauthorizedException.class);
+            verify(questionRepository, never()).findAllBySubjectIdWithLesson(anyLong());
+            verify(teacherAssignmentRepository, never())
+                    .existsActiveByTeacherIdAndSubjectId(anyLong(), anyLong());
         }
 
         @Test
-        @DisplayName("should allow unassigned teacher (no grade) to see any subject")
-        void unassignedTeacherBypassesGuard() {
+        @DisplayName("teacher with no assignments cannot access subject questions")
+        void teacherWithNoAssignmentsCannotAccessSubjectQuestions() {
             Teacher unassigned = new Teacher();
             unassigned.setId(20L);
             Subject any = createSubject(400L, "Any", 3);
             when(teacherRepository.findById(20L)).thenReturn(Optional.of(unassigned));
             when(subjectRepository.findById(400L)).thenReturn(Optional.of(any));
-            when(questionRepository.findAllBySubjectIdWithLesson(400L))
-                    .thenReturn(new ArrayList<>());
+            when(teacherAssignmentRepository.findActiveByTeacherIdWithSubject(20L))
+                    .thenReturn(List.of());
 
-            QuestionBankResponse response = teacherService.getQuestionsForSubject(
-                    20L, 400L, null, null);
-
-            assertThat(response.getSubjectId()).isEqualTo(400L);
-            assertThat(response.getQuestions()).isEmpty();
+            assertThatThrownBy(() -> teacherService.getQuestionsForSubject(
+                    20L, 400L, null, null))
+                    .isInstanceOf(UnauthorizedException.class);
+            verify(questionRepository, never()).findAllBySubjectIdWithLesson(anyLong());
+            verify(teacherAssignmentRepository, never())
+                    .existsActiveByTeacherIdAndSubjectId(anyLong(), anyLong());
         }
     }
 
@@ -357,6 +480,17 @@ class TeacherServiceTest {
         s.setGradeLevel(grade);
         s.setLessons(new ArrayList<>());
         return s;
+    }
+
+    private TeacherAssignment createAssignment(Long id, Subject subject) {
+        TeacherAssignment assignment = new TeacherAssignment();
+        assignment.setId(id);
+        assignment.setTeacher(teacher);
+        assignment.setSubject(subject);
+        assignment.setGradeLevel(subject.getGradeLevel());
+        assignment.setSchool(school);
+        assignment.setIsActive(true);
+        return assignment;
     }
 
     private Lesson createLesson(Long id, Subject subject, String title, int order) {
@@ -390,11 +524,15 @@ class TeacherServiceTest {
         return p;
     }
 
-    /** Same as {@link #createProgress} but with the Student set, so the
-     *  groupingBy in {@code loadProgressByStudent} can find the student-id key. */
-    private Progress createProgressFor(Student student, CompletionStatus status, double mastery) {
+    /** Same as {@link #createProgress} but with Student and Lesson set for scoped metrics. */
+    private Progress createProgressFor(
+            Student student,
+            Lesson lesson,
+            CompletionStatus status,
+            double mastery) {
         Progress p = createProgress(status, mastery);
         p.setStudent(student);
+        p.setLesson(lesson);
         return p;
     }
 

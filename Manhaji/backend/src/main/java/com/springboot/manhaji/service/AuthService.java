@@ -4,11 +4,12 @@ import com.springboot.manhaji.config.JwtService;
 import com.springboot.manhaji.dto.request.LoginRequest;
 import com.springboot.manhaji.dto.request.PhoneLoginRequest;
 import com.springboot.manhaji.dto.request.RegisterRequest;
+import com.springboot.manhaji.dto.request.UpdateProfileRequest;
 import com.springboot.manhaji.dto.response.AuthResponse;
 import com.springboot.manhaji.entity.*;
+import com.springboot.manhaji.exception.AuthenticationFailedException;
 import com.springboot.manhaji.exception.BadRequestException;
 import com.springboot.manhaji.exception.ResourceNotFoundException;
-import com.springboot.manhaji.exception.UnauthorizedException;
 import com.springboot.manhaji.repository.UserRepository;
 import com.springboot.manhaji.infrastructure.Messages;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +53,15 @@ public class AuthService {
                     request.getRole() == null ? "null" : request.getRole().name()));
         }
 
+        if (request.getRole() == com.springboot.manhaji.entity.enums.Role.STUDENT) {
+            if (request.getGradeLevel() == null) {
+                throw new BadRequestException(messages.get("error.auth.studentGradeRequired"));
+            }
+            if (request.getGradeLevel() < 1 || request.getGradeLevel() > 4) {
+                throw new BadRequestException(messages.get("error.auth.invalidGradeLevel"));
+            }
+        }
+
         if (request.getEmail() != null && userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException(messages.get("error.auth.emailAlreadyRegistered"));
         }
@@ -78,17 +88,19 @@ public class AuthService {
     @Transactional
     public AuthResponse loginWithEmail(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new UnauthorizedException(messages.get("error.auth.invalidEmailCredentials")));
+                .orElseThrow(() -> new AuthenticationFailedException(
+                        messages.get("error.auth.invalidEmailCredentials")));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new UnauthorizedException(messages.get("error.auth.invalidEmailCredentials"));
+            throw new AuthenticationFailedException(
+                    messages.get("error.auth.invalidEmailCredentials"));
         }
 
         // Audit-4 fix H1 (2026-05-15): an admin-disabled user could still log
         // in (and obtain new tokens) because isActive was set on the entity
         // but never checked during the login flow.
         if (Boolean.FALSE.equals(user.getIsActive())) {
-            throw new UnauthorizedException(messages.get("error.auth.accountDisabled"));
+            throw new AuthenticationFailedException(messages.get("error.auth.accountDisabled"));
         }
 
         user.setLastLoginAt(LocalDateTime.now());
@@ -100,15 +112,17 @@ public class AuthService {
     @Transactional
     public AuthResponse loginWithPhone(PhoneLoginRequest request) {
         User user = userRepository.findByPhone(request.getPhone())
-                .orElseThrow(() -> new UnauthorizedException(messages.get("error.auth.invalidPhoneCredentials")));
+                .orElseThrow(() -> new AuthenticationFailedException(
+                        messages.get("error.auth.invalidPhoneCredentials")));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new UnauthorizedException(messages.get("error.auth.invalidPhoneCredentials"));
+            throw new AuthenticationFailedException(
+                    messages.get("error.auth.invalidPhoneCredentials"));
         }
 
         // Audit-4 fix H1 (2026-05-15): same isActive gate as the email path.
         if (Boolean.FALSE.equals(user.getIsActive())) {
-            throw new UnauthorizedException(messages.get("error.auth.accountDisabled"));
+            throw new AuthenticationFailedException(messages.get("error.auth.accountDisabled"));
         }
 
         user.setLastLoginAt(LocalDateTime.now());
@@ -122,18 +136,18 @@ public class AuthService {
         // Was previously accepting any valid token (including an access token
         // hot off a successful login), so the type distinction was cosmetic.
         if (!jwtService.isRefreshToken(refreshToken)) {
-            throw new UnauthorizedException(messages.get("error.auth.invalidRefreshToken"));
+            throw new AuthenticationFailedException(messages.get("error.auth.invalidRefreshToken"));
         }
 
         String subject = jwtService.extractSubject(refreshToken);
         User user = userRepository.findByEmail(subject)
                 .orElseGet(() -> userRepository.findByPhone(subject)
-                        .orElseThrow(() -> new UnauthorizedException("User not found")));
+                        .orElseThrow(() -> new AuthenticationFailedException("User not found")));
 
         // Audit-4 fix H1: a disabled account should not be able to mint
         // new tokens via the refresh path either.
         if (Boolean.FALSE.equals(user.getIsActive())) {
-            throw new UnauthorizedException(messages.get("error.auth.accountDisabled"));
+            throw new AuthenticationFailedException(messages.get("error.auth.accountDisabled"));
         }
 
         return buildAuthResponse(user);
@@ -142,6 +156,68 @@ public class AuthService {
     public User getCurrentUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+    }
+
+    @Transactional
+    public AuthResponse updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+
+        if (request.getFullName() != null && !request.getFullName().isBlank()) {
+            user.setFullName(request.getFullName());
+        }
+
+        if (request.getEmail() != null && !request.getEmail().isBlank()
+                && !request.getEmail().equals(user.getEmail())) {
+            if (userRepository.existsByEmail(request.getEmail())) {
+                throw new BadRequestException(messages.get("error.auth.emailAlreadyRegistered"));
+            }
+            user.setEmail(request.getEmail());
+        }
+
+        if (request.getPhone() != null && !request.getPhone().isBlank()
+                && !request.getPhone().equals(user.getPhone())) {
+            if (userRepository.existsByPhone(request.getPhone())) {
+                throw new BadRequestException(messages.get("error.auth.phoneAlreadyRegistered"));
+            }
+            user.setPhone(request.getPhone());
+        }
+
+        if (user.getEmail() == null && user.getPhone() == null) {
+            throw new BadRequestException(messages.get("error.auth.emailOrPhoneRequired"));
+        }
+
+        User saved = userRepository.save(user);
+
+        AuthResponse.AuthResponseBuilder builder = AuthResponse.builder()
+                .userId(saved.getId())
+                .fullName(saved.getFullName())
+                .email(saved.getEmail())
+                .phone(saved.getPhone())
+                .role(saved.getRole());
+
+        if (saved instanceof Student student) {
+            builder.gradeLevel(student.getGradeLevel());
+        }
+
+        return builder.build();
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BadRequestException(messages.get("error.auth.incorrectCurrentPassword"));
+        }
+
+        if (newPassword.equals(currentPassword)) {
+            throw new BadRequestException(messages.get("error.auth.samePassword"));
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 
     private User createUserByRole(RegisterRequest request) {

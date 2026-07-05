@@ -438,10 +438,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: activity.score! >= 80
-                            ? Colors.green.shade50
+                            ? AppTheme.successContainer
                             : activity.score! >= 50
-                                ? Colors.orange.shade50
-                                : Colors.red.shade50,
+                                ? AppTheme.warningContainer
+                                : AppTheme.errorContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -451,10 +451,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: activity.score! >= 80
-                              ? Colors.green
+                              ? AppTheme.primaryGreen
                               : activity.score! >= 50
-                                  ? Colors.orange
-                                  : Colors.red,
+                                  ? AppTheme.primaryOrange
+                                  : AppTheme.primaryRed,
                         ),
                       ),
                     ),

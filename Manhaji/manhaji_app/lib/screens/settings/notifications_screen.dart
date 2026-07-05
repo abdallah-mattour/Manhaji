@@ -18,7 +18,7 @@ class NotificationsScreen extends StatelessWidget {
         ),
         body: VibrantBackground(
           backgroundColor: AppTheme.backgroundLight,
-          pattern: BackgroundPattern.shapes,
+          pattern: BackgroundPattern.none,
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(

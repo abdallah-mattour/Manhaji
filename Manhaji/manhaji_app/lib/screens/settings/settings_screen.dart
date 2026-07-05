@@ -8,6 +8,7 @@ import '../../widgets/vibrant_background.dart';
 import '../../widgets/duolingo_button.dart';
 import '../../widgets/duolingo_card.dart';
 import 'about_screen.dart';
+import 'change_password_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
@@ -80,6 +81,15 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
 
+              _buildSettingTile(
+                icon: Icons.lock_outline_rounded,
+                title: 'تغيير كلمة المرور',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const ChangePasswordScreen()),
+                ),
+              ),
               _buildSettingTile(
                 icon: Icons.notifications_outlined,
                 title: 'الإشعارات',

@@ -1,8 +1,10 @@
 package com.springboot.manhaji.controller;
 
+import com.springboot.manhaji.dto.request.ChangePasswordRequest;
 import com.springboot.manhaji.dto.request.LoginRequest;
 import com.springboot.manhaji.dto.request.PhoneLoginRequest;
 import com.springboot.manhaji.dto.request.RegisterRequest;
+import com.springboot.manhaji.dto.request.UpdateProfileRequest;
 import com.springboot.manhaji.dto.response.ApiResponse;
 import com.springboot.manhaji.dto.response.AuthResponse;
 import com.springboot.manhaji.entity.User;
@@ -68,5 +70,29 @@ public class AuthController {
                 .role(user.getRole())
                 .build();
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Not authenticated"));
+        }
+        Long userId = (Long) authentication.getPrincipal();
+        authService.changePassword(userId, request.getCurrentPassword(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.<Void>success("Password changed successfully", null));
+    }
+
+    @PatchMapping("/profile")
+    public ResponseEntity<ApiResponse<AuthResponse>> updateProfile(
+            @Valid @RequestBody UpdateProfileRequest request,
+            Authentication authentication) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Not authenticated"));
+        }
+        Long userId = (Long) authentication.getPrincipal();
+        AuthResponse response = authService.updateProfile(userId, request);
+        return ResponseEntity.ok(ApiResponse.success("Profile updated", response));
     }
 }

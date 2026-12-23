@@ -6,6 +6,8 @@ The pipeline is **AI-assisted** — Gemini drafts each lesson's questions from t
 
 ---
 
+The textbook PDFs are not included in this repository. Place your own copies under `PDFBooks/`.
+
 ## The three steps
 
 ```

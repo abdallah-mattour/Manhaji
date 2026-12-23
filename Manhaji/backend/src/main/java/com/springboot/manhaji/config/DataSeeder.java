@@ -181,12 +181,12 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     /**
-     * Audit-4 fix C4 + H4 (2026-05-15): demo seeding is now gated by an env
+     * Demo seeding is now gated by an env
      * var ({@code MANHAJI_DEMO_SEED=true}) and the password values come from
      * env vars too — they are NEVER logged. Without the gate, every boot
      * recreated three privileged users with well-known passwords, and the
      * password literals were emitted to stdout where any log aggregator
-     * would capture them. The seed defaults are documented in HANDOFF.md
+     * would capture them. The seed defaults are documented below
      * for the demo laptop only.
      */
     private void seedDemoAccounts() {

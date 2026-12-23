@@ -30,12 +30,6 @@ import '../screens/teacher/teacher_settings_screen.dart';
 import '../screens/teacher/teacher_subjects_screen.dart';
 import '../utils/role_platform_policy.dart';
 import '../widgets/role_guard.dart';
-import '../preview/preview_config.dart';
-import '../preview/preview_menu_screen.dart';
-import '../preview/preview_admin_screen.dart';
-import '../preview/preview_teacher_screen.dart';
-import '../preview/preview_parent_screen.dart';
-import '../preview/preview_student_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -86,13 +80,6 @@ class AppRoutes {
 
   // Platform-role gate (student on web, staff on mobile)
   static const String platformMismatch = '/platform-mismatch';
-
-  // Preview routes — only registered when SCREENSHOT_MODE=true at compile time
-  static const String previewMenu = '/preview';
-  static const String previewAdmin = '/preview/admin';
-  static const String previewTeacher = '/preview/teacher';
-  static const String previewParent = '/preview/parent';
-  static const String previewStudent = '/preview/student';
 
   /// Route a logged-in user to their home, or to the mismatch screen
   /// if they're on the wrong platform. Per proposal:
@@ -198,13 +185,5 @@ class AppRoutes {
       child: ParentSettingsScreen(),
     ),
 
-    // ── Preview routes — excluded from the map when SCREENSHOT_MODE=false ─
-    if (kScreenshotMode) ...{
-      previewMenu: (_) => const PreviewMenuScreen(),
-      previewAdmin: (_) => const PreviewAdminScreen(),
-      previewTeacher: (_) => const PreviewTeacherScreen(),
-      previewParent: (_) => const PreviewParentScreen(),
-      previewStudent: (_) => const PreviewStudentScreen(),
-    },
   };
 }

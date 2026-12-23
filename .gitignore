@@ -116,3 +116,15 @@ Thumbs.db
 
 # Partner reference repo (analysis-only, never publish)
 OtherCode/
+
+# Textbook PDFs: copyrighted source material for tools/curriculum_extractor
+PDFBooks/
+
+# Flutter web build served by the backend at /app (flutter build web)
+Manhaji/backend/src/main/resources/static/app/
+
+# Local-only notes, reports and database scripts
+Manhaji/local_db_scripts/
+Manhaji/docs/Sec36*
+docs/internal/HANDOFF.md
+docs/internal/DEMO_RUNBOOK.md

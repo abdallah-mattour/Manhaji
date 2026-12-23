@@ -38,7 +38,9 @@ public class StaticResourceConfig implements WebMvcConfigurer {
                         if (requested.exists() && requested.isReadable()) {
                             return requested;
                         }
-                        return new ClassPathResource("/static/app/index.html");
+                        // The web build is optional, so answer 404 when it is absent.
+                        Resource index = new ClassPathResource("/static/app/index.html");
+                        return index.exists() ? index : null;
                     }
                 });
     }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'app/routes.dart';
 import 'config/api_config.dart';
-import 'preview/preview_config.dart';
 import 'app/theme.dart';
 import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
@@ -159,9 +158,7 @@ class ManhajiApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         locale: const Locale('ar'),
         routes: AppRoutes.routes,
-        initialRoute: kScreenshotMode
-            ? AppRoutes.previewMenu
-            : AppRoutes.splash,
+        initialRoute: AppRoutes.splash,
       ),
     );
   }

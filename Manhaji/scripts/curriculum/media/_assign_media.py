@@ -2,7 +2,7 @@
 Add `imageUrl` / `audioUrl` references to Grade 1 curriculum questions based
 on assets sourced under `backend/src/main/resources/static/assets/questions/`.
 
-This script is the bridge between `Manhaji/docs/asset-manifest.md` (which lists
+This script is the bridge between the asset checklist (which lists
 the assets the user is sourcing) and the curriculum JSON files (which need
 media references added so the app renders the assets).
 

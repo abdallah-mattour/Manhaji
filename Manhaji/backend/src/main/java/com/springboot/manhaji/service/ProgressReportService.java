@@ -20,7 +20,9 @@ import com.springboot.manhaji.entity.SkillMastery;
 import com.springboot.manhaji.service.ai.BktEngine;
 import com.springboot.manhaji.service.ai.GeminiService;
 import com.springboot.manhaji.service.support.ProgressMetrics;
+
 import java.util.Comparator;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -48,7 +50,9 @@ public class ProgressReportService {
     private final SkillMasteryRepository skillMasteryRepository;
     private final BktEngine bktEngine;
 
-    /** How many weak sub-skills to surface as "focus areas". */
+    /**
+     * How many weak sub-skills to surface as "focus areas".
+     */
     private static final int FOCUS_SKILL_LIMIT = 3;
 
     @Transactional
@@ -179,7 +183,7 @@ public class ProgressReportService {
      * are excluded so the list is genuinely actionable.
      */
     private List<com.springboot.manhaji.dto.response.PerformanceStatsResponse.FocusSkill>
-            buildFocusSkills(Long studentId) {
+    buildFocusSkills(Long studentId) {
         return skillMasteryRepository.findByStudentId(studentId).stream()
                 .filter(sm -> sm.getObservationCount() > 0)
                 .filter(sm -> !bktEngine.isMastered(sm.getPMastery()))

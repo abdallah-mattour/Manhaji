@@ -36,10 +36,8 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/home';
-  static const String subjectLessons = '/subject-lessons';
   static const String lesson = '/lesson';
   static const String quiz = '/quiz';
-  static const String quizResult = '/quiz-result';
   static const String progress = '/progress';
   static const String settings = '/settings';
   static const String rewards = '/rewards';

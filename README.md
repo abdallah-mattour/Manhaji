@@ -1,12 +1,8 @@
 # SATs: AI-Powered Adaptive Learning App
 
-An Android learning app for Palestinian primary-school students (Grades 1 to 4), with a Spring Boot REST API behind it. Children learn through lessons, quizzes, and spoken answers. Parents, teachers, and admins have their own views. The app is in Arabic and English.
+An Android learning app for Palestinian primary-school students (Grades 1 to 4), with a Spring Boot REST API behind it. Children learn through lessons, quizzes, and spoken answers. Parents, teachers, and admins have their own views. The interface is in Arabic, and lessons cover both Arabic and English.
 
 > SATs was developed under the name **Manhaji**, so you will still see that name in the code.
-
-| Student dashboard | Pronunciation and tracing | AI progress report |
-|---|---|---|
-| ![Student dashboard](Manhaji/docs/prototypes/Student%20Home%20Dashboard.png) | ![Pronunciation and tracing](Manhaji/docs/prototypes/Pronunciation%20and%20Tracing.png) | ![AI progress report](Manhaji/docs/prototypes/AI%20Performance%20Report.png) |
 
 ## What it does
 
@@ -18,11 +14,15 @@ An Android learning app for Palestinian primary-school students (Grades 1 to 4),
 
 ## How it fits together
 
-```
-Flutter app  ──REST/JWT──>  Spring Boot API  ──>  MySQL
-                                  │
-                                  └──>  Gemini (text and audio)
+![Software architecture: Flutter apps, Spring Boot API, AI services, and MySQL](Manhaji/docs/report_media/img17.png)
 
+**Deployment**
+
+![Deployment diagram: devices, application server, database, and external AI services](Manhaji/docs/report_media/img18.png)
+
+**How questions are made**
+
+```
 PDF textbooks ──> Python extractor ──> Gemini draft ──> linter ──> human review ──> question bank
 ```
 
@@ -53,7 +53,8 @@ You need Java 17, MySQL 8, and Flutter.
 ```bash
 cd Manhaji/backend
 cp src/main/resources/application-local.example.properties src/main/resources/application-local.properties
-# Fill in the values in that file, and create a MySQL database named manhaji_db
+# Set app.jwt.secret in that file, create a MySQL database named manhaji_db,
+# and put your database password in the MANHAJI_DB_PASSWORD environment variable
 ./gradlew bootRun
 ```
 

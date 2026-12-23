@@ -11,7 +11,7 @@ import java.util.List;
 @Entity
 @Table(
         name = "questions",
-        // Audit fix (2026-05-15): `findByLessonIdAndDifficultyLevel` is hit by
+        // `findByLessonIdAndDifficultyLevel` is hit by
         // the adaptive selector. The single FK index on lesson_id wouldn't
         // narrow the difficulty filter; the composite index handles both.
         indexes = {
@@ -19,7 +19,7 @@ import java.util.List;
                         columnList = "lesson_id, difficulty_level")
         }
 )
-// Audit fix (2026-05-15): difficulty 0 or 4+ would break the adaptive engine's
+// Difficulty 0 or 4+ would break the adaptive engine's
 // L1/L2/L3 bucketing. The audit lint (R7) already catches this on the JSON
 // authoring side; this is belt-and-suspenders at the DB level.
 @Check(constraints = "difficulty_level BETWEEN 1 AND 3")

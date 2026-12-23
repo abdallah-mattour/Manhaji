@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * Audit-4 fix M1 (2026-05-15): validation tightened.
+ * Validation tightened.
  * <ul>
  *   <li>password: 6-char minimum (was no constraint).</li>
  *   <li>phone: digit-only pattern with optional + prefix, 7-15 digits.</li>
@@ -19,7 +19,7 @@ import lombok.Data;
  * <p>Note: gradeLevel-required-for-student is enforced at the service layer
  * because Bean Validation can't easily express "conditionally required based
  * on another field" without a custom validator. AuthService.register checks
- * {@code request.getGradeLevel() != null} when role == STUDENT (TODO).
+ * {@code request.getGradeLevel() != null} when role == STUDENT.
  */
 @Data
 public class RegisterRequest {

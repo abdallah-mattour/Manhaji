@@ -101,11 +101,11 @@ app:
   # personalized "Challenge Me" quiz + the skills radar. Standard K-12 BKT
   # defaults (Corbett & Anderson 1995); exposed as config so they can be
   # calibrated without a rebuild. guess-by-type is inlined as defaults in
-  # BktConfigProperties (MCQ 0.25, TRUE_FALSE 0.50, FILL_BLANK 0.10, else 0.05).
+  # BktConfigProperties. These values override the defaults in that class.
   bkt:
-    p-init: 0.30          # P(L0) — prior that a skill is already mastered
-    p-transit: 0.15       # P(T) — chance of learning between opportunities
-    p-slip: 0.10          # P(S) — a master answers wrong
+    p-init: 0.25          # P(L0) — prior that a skill is already mastered
+    p-transit: 0.03       # P(T) — chance of learning between opportunities
+    p-slip: 0.05          # P(S) — a master answers wrong
     p-guess-default: 0.05 # fallback guess for unlisted question types
     mastery-threshold: 0.95
 

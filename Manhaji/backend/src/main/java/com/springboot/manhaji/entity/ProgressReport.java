@@ -12,13 +12,13 @@ import java.time.LocalDateTime;
 @Table(name = "progress_reports",
         indexes = {
                 @Index(name = "idx_report_student", columnList = "student_id"),
-                // Audit fix (2026-05-15): the parent + teacher dashboards both
+                // The parent + teacher dashboards both
                 // use `findByStudentIdOrderByGeneratedAtDesc`. This composite
                 // index makes the ORDER BY index-resolved.
                 @Index(name = "idx_report_student_generated",
                         columnList = "student_id, generated_at DESC")
         })
-// Audit fix (2026-05-15): reporting periods must be ordered correctly.
+// Reporting periods must be ordered correctly.
 // A swapped pair would render charts inverted or empty.
 @Check(constraints = "period_end >= period_start")
 @Getter

@@ -30,8 +30,7 @@ import java.util.Map;
  *
  * <p>Defaults are standard K-12 starting values from the BKT literature
  * (Corbett &amp; Anderson 1995, and common ITS deployments). They're exposed
- * as config so they can be calibrated without a rebuild — which is itself a
- * defensible answer to "how did you choose these?" at the demo.
+ * as config so they can be calibrated without a rebuild.
  */
 @Configuration
 @ConfigurationProperties(prefix = "app.bkt")

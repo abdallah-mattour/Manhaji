@@ -20,7 +20,7 @@ public class LearningPath {
     @Column(columnDefinition = "JSON")
     private String recommendations;
 
-    // Audit fix (2026-05-15): `updatable = false` was dropped so the
+    // `updatable = false` was dropped so the
     // @PreUpdate hook below can refresh the timestamp when recommendations
     // are regenerated. The "outdated timestamp in UI" symptom was caused by
     // the field staying frozen at the initial generation time.
@@ -37,7 +37,7 @@ public class LearningPath {
     }
 
     /**
-     * Audit fix (2026-05-15): refresh {@code generatedAt} on every regenerate
+     * Refresh {@code generatedAt} on every regenerate
      * so the parent dashboard's "last updated" timestamp reflects reality.
      */
     @PreUpdate

@@ -155,7 +155,7 @@ public class TeacherService {
     }
 
     /**
-     * Post-review fix (2026-05-24): the previous code did one
+     * The previous code did one
      * {@code progressRepository.findByStudentId} query per student. Now we
      * pull every Progress row for the student set in a single
      * subject-scoped bulk query and group by studentId in memory.

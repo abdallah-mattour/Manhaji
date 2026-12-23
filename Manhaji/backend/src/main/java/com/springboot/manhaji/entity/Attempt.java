@@ -17,7 +17,7 @@ import java.util.List;
                 @Index(name = "idx_attempt_student_quiz_status", columnList = "student_id, quiz_id, status"),
                 @Index(name = "idx_attempt_assignment_student", columnList = "quiz_assignment_id, student_id")
         })
-// Audit fix (2026-05-15): score is a percentage. Anything outside 0..100 is a
+// Score is a percentage. Anything outside 0..100 is a
 // scoring-engine bug, and silently storing it would corrupt rankings and the
 // MASTERED status threshold. NULL is allowed for IN_PROGRESS attempts.
 @Check(constraints = "score IS NULL OR score BETWEEN 0 AND 100")

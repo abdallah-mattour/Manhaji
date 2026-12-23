@@ -9,7 +9,7 @@ import java.util.List;
 @Entity
 @Table(
         name = "lessons",
-        // Audit fix (2026-05-15): a lesson is uniquely identified within a
+        // A lesson is uniquely identified within a
         // subject by its semester + position. Without this constraint, two
         // lessons could share orderIndex within the same subject/semester
         // and the UI ordering would be undefined.
@@ -17,7 +17,7 @@ import java.util.List;
                 name = "uk_lesson_subject_semester_order",
                 columnNames = {"subject_id", "semester_number", "order_index"}
         ),
-        // Audit fix (2026-05-15): both common lesson-list queries
+        // Both common lesson-list queries
         // (`findBySubjectIdOrderByOrderIndexAsc`,
         //  `findByGradeLevelOrderByOrderIndexAsc`) sort by orderIndex inside
         // a partition. The unique-constraint index above includes

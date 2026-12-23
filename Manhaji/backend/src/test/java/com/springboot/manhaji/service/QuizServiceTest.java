@@ -81,7 +81,7 @@ class QuizServiceTest {
                 quizSelectionService, skillMasteryService, aiGenerationService,
                 TestMessages.create(), new QuizConfigProperties(), aiConfig);
 
-        // Audit-4 fix C2 (2026-05-15): every submit-* path now verifies that
+        // Every submit-* path now verifies that
         // the question belongs to the attempt's quiz. Default the mock to
         // return all question IDs used in this test class so existing tests
         // don't have to be touched individually. The dedicated C2 regression
@@ -924,7 +924,7 @@ class QuizServiceTest {
         @Test
         @DisplayName("audit C3 regression: tracing score outside 0..100 is rejected")
         void rejectsTracingScoreOutOfRange() {
-            // Audit-4 fix C3: previously the client could send score=99999
+            // Previously the client could send score=99999
             // and the backend would store it unmodified, breaking analytics.
             TracingSubmitRequest req = new TracingSubmitRequest();
             req.setQuestionId(99L);
@@ -961,7 +961,7 @@ class QuizServiceTest {
         @Test
         @DisplayName("audit C3 regression: client isCorrect=true with low score is overridden to false")
         void clientIsCorrectIgnoredWhenScoreLow() {
-            // Audit-4 fix C3: anchor correctness to the server-validated score
+            // Anchor correctness to the server-validated score
             // rather than trusting the client's boolean. A modified client
             // sending score=30 + isCorrect=true used to receive points.
             TracingSubmitRequest req = new TracingSubmitRequest();
@@ -983,7 +983,7 @@ class QuizServiceTest {
         @Test
         @DisplayName("audit C2 regression: tracing submission with question outside attempt's quiz is rejected")
         void rejectsQuestionNotInQuiz() {
-            // Audit-4 fix C2: override the default permissive mock so the
+            // Override the default permissive mock so the
             // question (99L) is NOT in the quiz's question list.
             org.mockito.Mockito.when(quizRepository.findQuestionIdsByQuizId(any()))
                     .thenReturn(List.of(1L, 2L, 3L)); // 99L deliberately excluded

@@ -31,8 +31,7 @@ Each step is a separate CLI so you can re-run any of them in isolation. Re-extra
 ## Setup
 
 ```bash
-# Install Python deps (one-time)
-cd "Manhaji"
+# Install Python deps (one-time, from the repo root)
 pip install -r tools/curriculum_extractor/requirements.txt
 
 # Export the Gemini API key (same key the backend uses)
@@ -190,7 +189,7 @@ What it doesn't check (the gradle audit does):
 After the python lint passes, run the gradle audit as a final check before pushing:
 
 ```bash
-cd "Manhaji/Manhaji/backend"
+cd Manhaji/backend
 ./gradlew test --tests "*QuestionAuditTest*"
 ```
 

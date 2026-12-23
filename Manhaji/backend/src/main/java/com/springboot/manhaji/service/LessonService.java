@@ -36,7 +36,7 @@ public class LessonService {
     private final ObjectMapper objectMapper;
 
     /**
-     * Post-review fix (2026-05-24): the previous implementation ran
+     * The previous implementation ran
      * {@code findByStudentIdAndLessonId} once per lesson in every subject —
      * for Grade 1 that's ~112 progress queries per home-screen load. Now we
      * pull the student's Progress rows once and index them by lessonId, then
@@ -90,7 +90,7 @@ public class LessonService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
 
-        // Post-review fix (2026-05-24): block Progress creation for lessons
+        // Block Progress creation for lessons
         // outside the student's grade. Previously a Grade 1 student could
         // request /api/lessons/{aGrade4LessonId} and seed a Progress row in
         // Grade 4 content, silently polluting teacher analytics. Doesn't bite

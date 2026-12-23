@@ -36,7 +36,7 @@ public class Student extends User {
     @Column
     private String avatarId;
 
-    // Audit fix (2026-05-15): dropped the MySQL-specific `INTEGER NOT NULL DEFAULT 0`
+    // Dropped the MySQL-specific `INTEGER NOT NULL DEFAULT 0`
     // columnDefinition. The Java field initializer already supplies the default
     // for new entities, and `nullable = false` is portable across MySQL / Postgres /
     // H2 alike.

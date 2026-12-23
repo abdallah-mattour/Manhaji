@@ -186,7 +186,7 @@ class _ScoreCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Audit-3 fix (2026-05-15): display in Arabic-Indic digits to
+          // Display in Arabic-Indic digits to
           // match the rest of the (Arabic-first) UI. Was previously
           // "89 / 100" which mixed scripts inside an Arabic context.
           Row(

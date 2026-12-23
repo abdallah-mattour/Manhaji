@@ -30,7 +30,7 @@ public class QuizController {
     private final WhisperService whisperService;
 
     /**
-     * Audit-3 fix (2026-05-15): Spring's global multipart cap is 50 MB to
+     * Spring's global multipart cap is 50 MB to
      * accommodate eventual lesson image uploads, but a single pronunciation
      * recording from a Grade 1 student should be well under 10 seconds at
      * ~64 kbps webm/m4a ≈ 80 KB. Capping at 10 MB protects the Gemini
@@ -145,7 +145,7 @@ public class QuizController {
             String transcription = whisperService.transcribe(audioFile.getBytes(), language,
                     com.springboot.manhaji.service.ai.WhisperService.audioMimeForFilename(
                             audioFile.getOriginalFilename()));
-            // Audit-4 fix H4 (2026-05-15): do NOT log the transcription content.
+            // Do NOT log the transcription content.
             // Student utterances are PII; in a school deployment this could leak
             // child voice content into log aggregators. Just log a length proxy.
             log.info("Voice transcription complete for question {} ({} chars)", questionId,

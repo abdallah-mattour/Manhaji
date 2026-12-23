@@ -35,7 +35,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         final String token = authHeader.substring(7);
 
-        // Audit-4 fix C5 (2026-05-15): only ACCESS tokens may authenticate
+        // Only ACCESS tokens may authenticate
         // protected endpoints. A refresh token must round-trip through
         // /api/auth/refresh and is not interchangeable as a bearer.
         if (jwtService.isAccessToken(token) && SecurityContextHolder.getContext().getAuthentication() == null) {

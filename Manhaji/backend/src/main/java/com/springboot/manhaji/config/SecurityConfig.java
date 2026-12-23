@@ -43,7 +43,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                        // Audit fix S4 (2026-04-29): /uploads/audio/** holds student voice
+                        // /uploads/audio/** holds student voice
                         // recordings (PII) — must require auth. /uploads/images/** holds
                         // curriculum images and is safe to serve publicly.
                         .requestMatchers("/uploads/images/**").permitAll()
@@ -58,7 +58,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/teacher/quizzes/**").hasRole("TEACHER")
                         .requestMatchers("/api/teacher/**").hasAnyRole("TEACHER", "ADMIN")
                         .requestMatchers("/api/parent/**").hasAnyRole("PARENT", "ADMIN")
-                        // Audit-4 fix H3 (2026-05-15): previously the rule below
+                        // Previously the rule below
                         // (anyRequest().authenticated()) was the ONLY gate on
                         // /api/student, /api/lessons, /api/quiz, /api/progress,
                         // /api/audio and /api/reports — meaning a teacher token

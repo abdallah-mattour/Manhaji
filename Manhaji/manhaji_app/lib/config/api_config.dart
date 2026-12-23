@@ -68,11 +68,10 @@ class ApiConfig {
     return uri.host == 'localhost' && uri.hasPort && uri.port == 8080;
   }
 
-  /// Compiled default backend host for on-device (physical phone) testing over
-  /// Wi-Fi — the dev PC's LAN IP. This is only the FALLBACK now: prefer setting
-  /// the address in-app (gear on the login screen) so you never edit source when
-  /// the network changes. For the Android EMULATOR use `http://10.0.2.2:8080`.
-  static const String _androidHost = 'http://192.168.1.104:8080';
+  /// Default backend host on Android: the emulator's alias for the computer
+  /// running it. On a physical phone, set the computer's address with the
+  /// server button on the login screen.
+  static const String _androidHost = 'http://10.0.2.2:8080';
 
   static String get _nativeServerUrl {
     return switch (defaultTargetPlatform) {

@@ -99,7 +99,7 @@ class AuthServiceTest {
         @Test
         @DisplayName("audit C1 regression: public registration rejects TEACHER role")
         void rejectsPublicTeacherRegistration() {
-            // Audit-4 fix C1: only STUDENT and PARENT may self-register.
+            // Only STUDENT and PARENT may self-register.
             // Teachers must be created via the admin-protected flow.
             RegisterRequest request = new RegisterRequest();
             request.setFullName("معلم جديد");
@@ -116,7 +116,7 @@ class AuthServiceTest {
         @Test
         @DisplayName("audit C1 regression: public registration rejects ADMIN role (privilege escalation)")
         void rejectsPublicAdminRegistration() {
-            // Audit-4 fix C1: an anonymous attacker used to be able to mint
+            // An anonymous attacker used to be able to mint
             // an admin token by setting role=ADMIN in the register payload.
             RegisterRequest request = new RegisterRequest();
             request.setFullName("evil");
@@ -362,7 +362,7 @@ class AuthServiceTest {
         @Test
         @DisplayName("audit H1 regression: disabled account is rejected even with correct password")
         void rejectsDisabledAccount() {
-            // Audit-4 fix H1: isActive=false used to be ignored by login.
+            // isActive=false used to be ignored by login.
             LoginRequest request = new LoginRequest();
             request.setEmail("disabled@test.com");
             request.setPassword("correct_pass");
@@ -440,7 +440,7 @@ class AuthServiceTest {
         @Test
         @DisplayName("should refresh with valid token")
         void refreshSuccess() {
-            // Audit-4 fix C5: refresh now requires isRefreshToken() (type-checked).
+            // Refresh now requires isRefreshToken() (type-checked).
             when(jwtService.isRefreshToken("valid_refresh")).thenReturn(true);
             when(jwtService.extractSubject("valid_refresh")).thenReturn("user@test.com");
 
@@ -449,7 +449,7 @@ class AuthServiceTest {
             student.setEmail("user@test.com");
             student.setRole(Role.STUDENT);
             student.setFullName("Test");
-            student.setIsActive(true); // Audit-4 fix H1: refresh also blocks disabled users.
+            student.setIsActive(true); // Refresh also blocks disabled users.
 
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(student));
             when(jwtService.generateAccessToken(student)).thenReturn("new_access");
@@ -474,7 +474,7 @@ class AuthServiceTest {
         @Test
         @DisplayName("audit C5 regression: access token rejected on refresh endpoint")
         void rejectsAccessTokenAtRefresh() {
-            // Audit-4 fix C5: previously, an access token could be replayed
+            // Previously, an access token could be replayed
             // at /api/auth/refresh because the validity check didn't
             // distinguish token types.
             when(jwtService.isRefreshToken("access_token_replayed")).thenReturn(false);

@@ -6,7 +6,7 @@
 /// pedagogical context. Use these helpers on any numeric value that appears
 /// inside an Arabic-language Text widget.
 ///
-/// Audit-3 fix (2026-05-15): introduced after the Flutter UI scan flagged
+/// Introduced after the Flutter UI scan flagged
 /// score / star displays as mixing scripts.
 library;
 

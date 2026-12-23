@@ -8,7 +8,7 @@ import 'local_storage_service.dart';
 /// surface with a friendly Arabic message (network down, timeout, 5xx).
 ///
 /// Catching a single type avoids dumping raw `DioException` stack traces
-/// into SnackBars during the graduation demo. All non-auth errors funnel
+/// into SnackBars. All non-auth errors funnel
 /// through here so providers can `catch (ApiException e)` uniformly.
 class ApiException implements Exception {
   final String message;

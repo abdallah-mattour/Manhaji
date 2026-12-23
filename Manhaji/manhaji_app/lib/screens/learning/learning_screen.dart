@@ -688,7 +688,7 @@ class _LearningScreenState extends State<LearningScreen>
       _onAnswerSubmitted(provider);
     } catch (e) {
       _sttLog.e('handoff: pronunciation pipeline failed', e);
-      // Audit-3 fix (2026-05-15): a network blip during the pronunciation
+      // A network blip during the pronunciation
       // upload would leave the screen stuck in stepFeedback (spinner)
       // forever. Revert to active so the child can re-record.
       if (mounted) {

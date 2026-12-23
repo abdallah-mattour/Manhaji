@@ -16,7 +16,7 @@ import java.util.function.Function;
 public class JwtService {
 
     /**
-     * Token-type discriminator. Audit-4 fix C5 (2026-05-15): without a
+     * Token-type discriminator. Without a
      * tokenType claim, refresh tokens were silently accepted by the bearer
      * filter and could be used as access tokens (defeats refresh rotation,
      * confuses the trust boundary). Now {@link #isAccessToken} and
@@ -79,7 +79,7 @@ public class JwtService {
         }
     }
 
-    /** Audit-4 fix C5: only ACCESS tokens may pass the bearer auth filter. */
+    /** Only ACCESS tokens may pass the bearer auth filter. */
     public boolean isAccessToken(String token) {
         try {
             String type = extractClaim(token, c -> c.get(CLAIM_TOKEN_TYPE, String.class));
@@ -89,7 +89,7 @@ public class JwtService {
         }
     }
 
-    /** Audit-4 fix C5: only REFRESH tokens may be used at the refresh endpoint. */
+    /** Only REFRESH tokens may be used at the refresh endpoint. */
     public boolean isRefreshToken(String token) {
         try {
             String type = extractClaim(token, c -> c.get(CLAIM_TOKEN_TYPE, String.class));

@@ -86,7 +86,7 @@ public class AudioController {
         Question question = questionRepository.findById(questionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Question", questionId));
 
-        // Post-review fix (2026-05-24): cache the generated audio URL on the
+        // Cache the generated audio URL on the
         // Question. Previously every speaker-button tap regenerated the same
         // mp3 and hit the TTS provider — unbounded cost amplification, since a
         // kid can tap the speaker as many times as they want.

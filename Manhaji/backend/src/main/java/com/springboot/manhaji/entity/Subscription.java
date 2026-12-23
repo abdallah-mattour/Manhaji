@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "subscriptions")
-// Audit fix (2026-05-15): a subscription's endDate must be on or after its
+// A subscription's endDate must be on or after its
 // startDate. Without this, an off-by-one or swapped-order bug in a service
 // could silently create a "negative-length" subscription that breaks billing
 // and active-period queries.

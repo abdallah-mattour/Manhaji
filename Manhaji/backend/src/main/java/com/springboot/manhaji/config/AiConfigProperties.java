@@ -50,7 +50,7 @@ public class AiConfigProperties {
      * When {@code enabled} and {@code GEMINI_API_KEY} is set, Gemini synthesises
      * up to {@code count} extra MCQ/TRUE_FALSE questions targeting the child's
      * weakest sub-skill; they're blended into the bank quiz, keeping the total
-     * quiz size. Off by default — flip on for the demo. {@code timeoutSeconds}
+     * quiz size. Off by default. {@code timeoutSeconds}
      * bounds the live call so a slow Gemini never hangs a quiz load (falls back
      * to a bank-only quiz).
      */

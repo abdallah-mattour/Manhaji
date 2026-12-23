@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 public class LoginRequest {
-    // Audit-4 fix M1 (2026-05-15): added @Email so malformed addresses are
+    // Added @Email so malformed addresses are
     // rejected at the boundary with a clear 400 instead of falling through
     // to the generic "invalid credentials" path (which is misleading and
     // makes account-recovery harder to debug).

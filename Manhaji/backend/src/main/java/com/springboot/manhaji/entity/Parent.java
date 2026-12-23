@@ -26,7 +26,7 @@ public class Parent extends User {
     private String avatarId;
 
     /**
-     * Audit fix (2026-05-15): cascade was previously {@code CascadeType.ALL},
+     * Cascade was previously {@code CascadeType.ALL},
      * which meant deleting a parent account also deleted every child and all
      * their attempts, progress, responses, and learning path — catastrophic
      * data loss. Replaced with PERSIST + MERGE so saving a parent still saves

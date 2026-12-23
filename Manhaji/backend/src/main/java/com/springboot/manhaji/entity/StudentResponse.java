@@ -5,7 +5,7 @@ import lombok.*;
 
 @Entity
 @Table(name = "student_responses",
-        // Audit fix (2026-05-15): `findByAttemptId` is the hot path on the
+        // `findByAttemptId` is the hot path on the
         // results screen (and the completeAttempt dedupe). The FK alone is
         // implicit-indexed by MySQL, but naming it explicitly avoids any
         // surprises if the underlying engine changes.
@@ -32,7 +32,7 @@ public class StudentResponse {
     @Column
     private String audioRef;
 
-    // Audit fix (2026-05-15): isCorrect is required for scoring and was always
+    // isCorrect is required for scoring and was always
     // set by QuizService.submitAnswer + submitTracingResult. Tightening to
     // nullable=false prevents a future code path from accidentally leaving it
     // null, which would propagate NaN into the score aggregate.

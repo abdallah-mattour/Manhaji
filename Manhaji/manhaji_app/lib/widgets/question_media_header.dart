@@ -42,7 +42,7 @@ class QuestionMediaHeader extends StatefulWidget {
 
 class _QuestionMediaHeaderState extends State<QuestionMediaHeader> {
   AudioPlayer? _player;
-  // Audit-3 fix (2026-05-15): the playerStateStream subscription was
+  // The playerStateStream subscription was
   // (a) re-attached on every _toggleAudio play, and (b) never cancelled
   // on dispose. After a child taps "استمع" N times, N listeners accumulate
   // and keep firing setState even after navigation. Track the subscription
@@ -63,7 +63,7 @@ class _QuestionMediaHeaderState extends State<QuestionMediaHeader> {
 
   @override
   void dispose() {
-    // Audit-3 fix (2026-05-15): cancel the listener and stop playback BEFORE
+    // Cancel the listener and stop playback BEFORE
     // disposing the player. Without the stop(), zombie audio can keep playing
     // for a moment after the widget is gone.
     AudioFocus.release(_focusStopper);
@@ -101,7 +101,7 @@ class _QuestionMediaHeaderState extends State<QuestionMediaHeader> {
       // so sending the header there is harmless — the server ignores it.
       final headers = await _authHeaders();
       await _player!.setUrl(resolved, headers: headers);
-      // Audit-3 fix: cancel any prior listener BEFORE attaching a new one,
+      // Cancel any prior listener BEFORE attaching a new one,
       // so repeated taps don't leak listeners.
       await _stateSub?.cancel();
       _stateSub = _player!.playerStateStream.listen((s) {

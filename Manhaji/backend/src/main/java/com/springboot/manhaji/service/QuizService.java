@@ -244,7 +244,7 @@ public class QuizService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
 
-        // Audit-4 fix H8 (2026-05-15): two near-simultaneous startAttempt calls
+        // Two near-simultaneous startAttempt calls
         // (e.g. an over-eager Flutter re-fetch on the home screen) could each
         // see "no IN_PROGRESS" and both insert a new row, double-counting
         // points on the eventual complete. Wrap in @Transactional and re-check
@@ -304,7 +304,7 @@ public class QuizService {
     }
 
     /**
-     * Audit-4 fix C2 (2026-05-15): ensure {@code questionId} actually belongs
+     * Ensure {@code questionId} actually belongs
      * to the quiz the attempt is for. Previously the three submit-* paths
      * loaded any Question by ID — a malicious client could submit answers
      * for unrelated (easier) questions from another quiz and corrupt the
@@ -390,7 +390,7 @@ public class QuizService {
             throw new BadRequestException(messages.get("error.attempt.alreadyCompleted"));
         }
 
-        // Audit-4 fix C2 (2026-05-15): question must belong to this attempt's quiz.
+        // Question must belong to this attempt's quiz.
         Question question = requireQuestionInAttemptQuiz(attempt, questionId);
 
         String expected = question.getCorrectAnswer();
@@ -492,14 +492,14 @@ public class QuizService {
             throw new BadRequestException(messages.get("error.attempt.alreadyCompleted"));
         }
 
-        // Audit-4 fix C2 (2026-05-15): question must belong to this attempt's quiz.
+        // Question must belong to this attempt's quiz.
         Question question = requireQuestionInAttemptQuiz(attempt, request.getQuestionId());
 
         if (question.getType() != QuestionType.TRACING) {
             throw new BadRequestException("Question is not a tracing question");
         }
 
-        // Audit-4 fix C3 (2026-05-15): tracing is scored client-side (no ML Kit
+        // Tracing is scored client-side (no ML Kit
         // on the backend by design), but the previous code trusted any value
         // the client sent. Bound-check score/stars and clamp the booleans so a
         // modified client can't award itself unlimited points. If the values
@@ -626,7 +626,7 @@ public class QuizService {
     }
 
     /**
-     * Get a hint for a question. Post-review fix (2026-05-24): the previous
+     * Get a hint for a question. The previous
      * version looked up any question by ID — a logged-in student could enumerate
      * `/api/quiz/question/{id}/hint` for any of the 1,150+ Grade 1+2 questions
      * and burn Gemini quota with no relationship to a real quiz session. Now
@@ -670,7 +670,7 @@ public class QuizService {
      * {@link #generateFeedback}. Returns null when the type isn't SHORT_ANSWER,
      * Gemini isn't available, or the call failed — callers must handle null.
      *
-     * <p>Audit fix B2 (2026-04-29): previously the Gemini call ran twice per
+     * <p>Previously the Gemini call ran twice per
      * submission for the same input.
      */
     private Map<String, Object> aiEvaluateIfShortAnswer(Question question, SubmitAnswerRequest request) {

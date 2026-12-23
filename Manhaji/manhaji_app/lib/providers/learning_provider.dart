@@ -348,7 +348,7 @@ class LearningProvider extends ChangeNotifier {
   /// pronunciation upload). The student can then re-record without having
   /// to back out of the lesson.
   ///
-  /// Audit-3 fix (2026-05-15): previously the screen showed a SnackBar but
+  /// Previously the screen showed a SnackBar but
   /// the phase stayed in {@code stepFeedback}, leaving the spinner spinning
   /// indefinitely.
   void markPhaseActive() {

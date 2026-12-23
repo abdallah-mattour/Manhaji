@@ -1,8 +1,10 @@
 # SATs: AI-Powered Adaptive Learning App
 
-An Android learning app for Palestinian primary-school students (Grades 1 to 4), with a Spring Boot REST API behind it. Children learn through lessons, quizzes, and spoken answers. Parents, teachers, and admins have their own views. The interface is in Arabic, and lessons cover both Arabic and English.
+An Android learning app for Palestinian primary-school students (Grades 1 to 4), with a Spring Boot REST API behind it. Children learn through lessons, quizzes, and spoken answers. Parents, teachers, and admins have their own views. The interface is in Arabic, and lessons cover Arabic, English, math, and Islamic education.
 
 > SATs was developed under the name **Manhaji**, so you will still see that name in the code.
+
+![SATs: an AI learning app that listens to children speak, with 940 English questions, 12 question types, 246 backend tests, and 4 user roles](docs/images/hero.png)
 
 ## What it does
 
@@ -12,27 +14,22 @@ An Android learning app for Palestinian primary-school students (Grades 1 to 4),
 - **Progress reports:** performance data becomes a written report with strengths, areas to improve, and a risk level.
 - **Four roles:** student, parent, teacher, and admin, each with its own permissions.
 
-## How it fits together
+## Scoring spoken answers
 
-![Software architecture: Flutter apps, Spring Boot API, AI services, and MySQL](Manhaji/docs/report_media/img17.png)
+A child who says "aple" for "apple" should not fail. The API compares simplified sounds instead of exact spelling, then turns the difference into a score.
 
-**Deployment**
-
-![Deployment diagram: devices, application server, database, and external AI services](Manhaji/docs/report_media/img18.png)
-
-**How questions are made**
-
-```
-PDF textbooks ──> Python extractor ──> Gemini draft ──> linter ──> human review ──> question bank
-```
+![Scores for sample transcripts: aple for Apple 100, kichen for Kitchen 86, bred for Bread 80, cheez for Cheese 75, dog for Egg 33](docs/images/pronunciation-scoring.png)
 
 ## Working with an unreliable model
 
-- **Structured output:** prompts ask for JSON in a fixed shape.
-- **Validation:** questions that are malformed, duplicated, or in the wrong language are dropped.
-- **Time limit:** question generation stops after 10 seconds and the quiz uses the stored bank instead.
+![A generated question is checked for format, answer, options, difficulty, and duplicates. Failures are dropped, and stored questions are used after 10 seconds](docs/images/ai-checks.png)
+
 - **Cost:** a low-cost model, capped output length, and model reasoning turned off for quiz generation.
-- **Content checks:** a linter and an automated audit test cover the bank of 5,600+ questions.
+- **Question bank:** an automated audit test checks the format of all 5,600+ questions, 940 of them for English.
+
+## How it fits together
+
+![Flutter apps call a Spring Boot API, which uses MySQL and Google Gemini. A separate pipeline turns PDF textbooks into reviewed questions](docs/images/architecture.png)
 
 Start here in the code:
 
@@ -58,7 +55,7 @@ cp src/main/resources/application-local.example.properties src/main/resources/ap
 ./gradlew bootRun
 ```
 
-Set `GEMINI_API_KEY` to turn on the AI features. Without it, the app falls back to stored questions.
+Set `GEMINI_API_KEY` to turn on the AI features, and `MANHAJI_AI_GENERATE=true` for generated questions, which are off by default. Without them, quizzes use stored questions.
 
 **App**
 
@@ -85,4 +82,5 @@ Parts of the code were written with AI assistance.
 
 - It was built for a graduation showcase and has not been used in schools.
 - Speech recognition is less accurate with strong accents and background noise.
+- Scoring compares sounds, so a similar word can still pass. "Red" scores 60 for "bread", which is the pass mark.
 - The app needs an internet connection.

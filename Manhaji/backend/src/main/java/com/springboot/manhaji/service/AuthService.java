@@ -31,7 +31,7 @@ public class AuthService {
 
     /**
      * Roles that are allowed to self-register via the public
-     * {@code /api/auth/register} endpoint. Audit-4 fix (2026-05-15): the
+     * {@code /api/auth/register} endpoint. The
      * original code accepted any role from the request body, including
      * {@code ADMIN}, which let an anonymous attacker mint a privileged token.
      *
@@ -46,7 +46,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // Audit-4 fix C1 (2026-05-15): reject privileged self-registration up
+        // Reject privileged self-registration up
         // front, before any DB hit, before any user mutation.
         if (request.getRole() == null || !PUBLIC_REGISTRATION_ROLES.contains(request.getRole())) {
             throw new BadRequestException(messages.get("error.auth.invalidRole",
@@ -96,7 +96,7 @@ public class AuthService {
                     messages.get("error.auth.invalidEmailCredentials"));
         }
 
-        // Audit-4 fix H1 (2026-05-15): an admin-disabled user could still log
+        // An admin-disabled user could still log
         // in (and obtain new tokens) because isActive was set on the entity
         // but never checked during the login flow.
         if (Boolean.FALSE.equals(user.getIsActive())) {
@@ -120,7 +120,7 @@ public class AuthService {
                     messages.get("error.auth.invalidPhoneCredentials"));
         }
 
-        // Audit-4 fix H1 (2026-05-15): same isActive gate as the email path.
+        // Same isActive gate as the email path.
         if (Boolean.FALSE.equals(user.getIsActive())) {
             throw new AuthenticationFailedException(messages.get("error.auth.accountDisabled"));
         }
@@ -132,7 +132,7 @@ public class AuthService {
     }
 
     public AuthResponse refreshToken(String refreshToken) {
-        // Audit-4 fix C5 (2026-05-15): require an actual REFRESH-typed token.
+        // Require an actual REFRESH-typed token.
         // Was previously accepting any valid token (including an access token
         // hot off a successful login), so the type distinction was cosmetic.
         if (!jwtService.isRefreshToken(refreshToken)) {
@@ -144,7 +144,7 @@ public class AuthService {
                 .orElseGet(() -> userRepository.findByPhone(subject)
                         .orElseThrow(() -> new AuthenticationFailedException("User not found")));
 
-        // Audit-4 fix H1: a disabled account should not be able to mint
+        // A disabled account should not be able to mint
         // new tokens via the refresh path either.
         if (Boolean.FALSE.equals(user.getIsActive())) {
             throw new AuthenticationFailedException(messages.get("error.auth.accountDisabled"));

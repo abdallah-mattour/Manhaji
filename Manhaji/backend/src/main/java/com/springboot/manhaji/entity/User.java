@@ -30,7 +30,7 @@ import java.time.LocalDateTime;
 // polymorphic loads.
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
-// Audit fix (2026-05-15): a user must have at least one of email / phone for
+// A user must have at least one of email / phone for
 // login. Currently the application validates this in AuthService.register but
 // nothing prevents a direct INSERT (or a test fixture) from creating an
 // unloggable user. MySQL's UNIQUE permits multiple NULLs so the existing

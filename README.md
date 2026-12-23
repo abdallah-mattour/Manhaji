@@ -76,7 +76,7 @@ cd Manhaji/manhaji_app && flutter test
 
 This was a graduation project at Birzeit University by **Abdallah Mattour, Basel Bahbouh, and Yaqeen Azamta**, supervised by Dr. Faisal Shehadeh.
 
-Parts of the code were written with AI assistance.
+Parts of the code were written with AI assistance. The project conventions are in [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
 ## Known limits
 

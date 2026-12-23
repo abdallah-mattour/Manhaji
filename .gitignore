@@ -126,5 +126,4 @@ Manhaji/backend/src/main/resources/static/app/
 # Local-only notes, reports and database scripts
 Manhaji/local_db_scripts/
 Manhaji/docs/Sec36*
-docs/internal/HANDOFF.md
-docs/internal/DEMO_RUNBOOK.md
+docs/internal/
